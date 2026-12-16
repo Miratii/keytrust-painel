@@ -1,0 +1,99 @@
+:root {
+  --bg: #0b1220; --bg2: #111a2c; --bg3: #16213a; --linha: #223052; --texto: #e5e9f2; --texto2: #9aa6c0;
+  --acento: #0ea5b7; --acento2: #22d3ee; --ok: #22c55e; --erro: #ef4444; --aviso: #f59e0b; --azul: #2563eb;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--texto); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+a { color: var(--acento2); text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.carregando { padding: 40px; color: var(--texto2); }
+
+/* ---- login ---- */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login form { width: 360px; max-width: 100%; background: var(--bg2); border: 1px solid var(--linha); border-radius: 14px; padding: 28px; }
+.marca { font-size: 28px; font-weight: 300; letter-spacing: .5px; margin: 0 0 4px; }
+.marca b { color: var(--acento2); font-weight: 600; }
+.sub { color: var(--texto2); margin: 0 0 20px; }
+
+/* ---- layout ---- */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.menu { background: var(--bg2); border-right: 1px solid var(--linha); padding: 18px 12px; position: sticky; top: 0; height: 100vh; }
+.menu .marca { font-size: 22px; padding: 0 10px; }
+.menu .equipe { color: var(--texto2); font-size: 12px; padding: 0 10px 16px; }
+.menu nav a { display: block; padding: 9px 12px; border-radius: 8px; color: var(--texto); margin-bottom: 2px; }
+.menu nav a:hover { background: var(--bg3); }
+.menu nav a.ativo { background: var(--bg3); color: var(--acento2); font-weight: 600; }
+.menu .rodape { position: absolute; bottom: 14px; left: 12px; right: 12px; font-size: 12px; color: var(--texto2); padding: 0 10px; }
+.menu .rodape a { display: inline; padding: 0; }
+.conteudo { padding: 26px 32px; max-width: 1400px; }
+.conteudo h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+.conteudo .sub { margin-bottom: 18px; }
+.barra { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.barra .espaco { flex: 1; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.card { background: var(--bg2); border: 1px solid var(--linha); border-radius: 12px; padding: 16px; }
+.card .n { font-size: 30px; font-weight: 600; }
+.card .l { color: var(--texto2); font-size: 13px; }
+.card a { color: inherit; }
+
+/* ---- tabela ---- */
+.tabela { width: 100%; border-collapse: collapse; background: var(--bg2); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; }
+.tabela td:first-child { white-space: nowrap; }
+.tabela th, .tabela td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+.tabela th { color: var(--texto2); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; background: var(--bg3); }
+.tabela tr:last-child td { border-bottom: 0; }
+.tabela tr.inativo td { opacity: .5; }
+.tabela td.acoes { white-space: nowrap; text-align: right; }
+.tabela td.acoes button { margin-left: 4px; }
+.vazio { color: var(--texto2); padding: 24px; text-align: center; }
+.mono { font-family: Consolas, "Cascadia Mono", monospace; }
+.mini { color: var(--texto2); font-size: 12px; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--bg3); color: var(--texto2); margin-right: 4px; }
+.tag.ok { background: #14532d; color: #86efac; }
+.tag.erro { background: #7f1d1d; color: #fecaca; }
+.tag.aviso { background: #78350f; color: #fde68a; }
+.tag.azul { background: #1e3a8a; color: #bfdbfe; }
+.tag.teal { background: #134e4a; color: #99f6e4; }
+
+/* ---- botões e campos ---- */
+button { background: var(--bg3); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--acento); }
+button.primario { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 600; }
+button.perigo { color: #fca5a5; }
+button.perigo:hover { border-color: var(--erro); }
+button.peq { padding: 4px 9px; font-size: 12px; }
+button:disabled { opacity: .5; cursor: default; }
+input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--linha); border-radius: 8px; padding: 8px 10px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--acento); }
+input[type=checkbox] { width: auto; }
+.campo { margin-bottom: 12px; }
+.campo label { display: block; font-size: 12px; color: var(--texto2); margin-bottom: 4px; font-weight: 600; }
+.campo .ajuda { font-size: 12px; color: var(--texto2); margin-top: 4px; }
+.linha2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.filtro { width: 260px; }
+
+/* ---- modal ---- */
+dialog { background: var(--bg2); color: var(--texto); border: 1px solid var(--linha); border-radius: 14px; padding: 0; width: 520px; max-width: calc(100vw - 32px); }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog .cab { padding: 16px 22px; border-bottom: 1px solid var(--linha); font-weight: 600; font-size: 16px; }
+dialog .corpo { padding: 18px 22px; max-height: 70vh; overflow: auto; }
+dialog .pe { padding: 14px 22px; border-top: 1px solid var(--linha); display: flex; justify-content: flex-end; gap: 8px; }
+dialog .erro-form { color: #fca5a5; margin-bottom: 10px; display: none; }
+.lista-acesso { border: 1px solid var(--linha); border-radius: 8px; max-height: 300px; overflow: auto; }
+.lista-acesso label { display: grid; grid-template-columns: 24px 1fr 150px; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--linha); font-weight: normal; color: var(--texto); font-size: 13px; margin: 0; }
+.lista-acesso label:last-child { border-bottom: 0; }
+.lista-acesso input[type=date] { padding: 4px 6px; font-size: 12px; }
+.codigo { font-size: 32px; letter-spacing: 6px; font-family: Consolas, monospace; text-align: center; padding: 10px; }
+
+/* ---- toasts ---- */
+#toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.toast { background: var(--bg3); border: 1px solid var(--linha); border-left: 4px solid var(--ok); padding: 10px 14px; border-radius: 8px; max-width: 380px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.toast.erro { border-left-color: var(--erro); }
+
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .menu { position: static; height: auto; }
+  .menu .rodape { position: static; margin-top: 12px; }
+  .conteudo { padding: 16px; }
+  .linha2 { grid-template-columns: 1fr; }
+}
