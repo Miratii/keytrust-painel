@@ -449,30 +449,30 @@
   function telaRegistro() {
     return `<div class="barra"><select id="reg-pessoa" style="width:240px"><option value="">Todas as pessoas</option>${E.pessoas.map((p) => `<option value="${p.user_id}">${esc(p.email)}</option>`).join('')}</select>
       <select id="reg-tipo" style="width:200px"><option value="">Tudo</option><option value="login">Logins nos tribunais</option><option value="2fa">Códigos 2FA</option><option value="cert">Assinaturas A1</option><option value="painel">Alterações no painel</option></select>
-      <input id="reg-texto" class="filtro" placeholder="Filtrar por tribunal, host, ação…"><span class="espaco"></span><button data-acao="reg-recarregar">Atualizar</button></div><div id="lista" class="carregando">Carregando…</div>`
+      <input id="reg-texto" class="filtro" placeholder="Filtrar por tribunal, host, IP, ação…"><span class="espaco"></span><button data-acao="reg-recarregar">Atualizar</button></div><div id="lista" class="carregando">Carregando…</div>`
   }
   let registro = []
   async function carregarRegistro() {
     const el = $('#tela')
     try {
       const [cred, totp, cert, adm] = await Promise.all([
-        rest('credential_usage_log?select=id,created_at,etapa,host,ok,erro,user_id,credentials(portal_id,login,holder_name)&order=created_at.desc&limit=300'),
-        rest('totp_usage_log?select=id,created_at,ok,erro,user_id,totp_secrets(name,account_name)&order=created_at.desc&limit=200'),
-        rest('certificate_usage_log?select=id,created_at,system,servidor,ok,erro,user_id,certificates(name)&order=created_at.desc&limit=200'),
-        rest(`admin_log?select=id,created_at,user_id,acao,alvo,detalhes&team_id=eq.${E.equipe.id}&order=created_at.desc&limit=300`),
+        rest('credential_usage_log?select=id,created_at,etapa,host,ok,erro,ip,user_id,credentials(portal_id,login,holder_name)&order=created_at.desc&limit=300'),
+        rest('totp_usage_log?select=id,created_at,ok,erro,ip,user_id,totp_secrets(name,account_name)&order=created_at.desc&limit=200'),
+        rest('certificate_usage_log?select=id,created_at,system,servidor,ok,erro,ip,user_id,certificates(name)&order=created_at.desc&limit=200'),
+        rest(`admin_log?select=id,created_at,user_id,acao,alvo,detalhes,ip&team_id=eq.${E.equipe.id}&order=created_at.desc&limit=300`),
       ])
       registro = [
-        ...cred.map((r) => ({ tipo: 'login', data: r.created_at, user_id: r.user_id, ok: r.ok, erro: r.erro, oque: `${r.etapa === 'codigo' ? 'Código 2FA para' : 'Login em'} ${nomePortal(r.credentials?.portal_id)}`, detalhe: `${r.credentials?.holder_name ?? ''} ${r.credentials?.login ?? ''} · ${r.host ?? ''}` })),
-        ...totp.map((r) => ({ tipo: '2fa', data: r.created_at, user_id: r.user_id, ok: r.ok, erro: r.erro === 'painel' ? null : r.erro, oque: `Código 2FA · ${[r.totp_secrets?.name, r.totp_secrets?.account_name].filter(Boolean).join(' — ')}`, detalhe: r.erro === 'painel' ? 'pelo painel' : 'pela extensão' })),
-        ...cert.map((r) => ({ tipo: 'cert', data: r.created_at, user_id: r.user_id, ok: r.ok, erro: r.erro, oque: `Assinatura de login · ${r.certificates?.name ?? ''}`, detalhe: `${r.system ?? ''} · ${r.servidor ?? ''}` })),
-        ...adm.map((r) => ({ tipo: 'painel', data: r.created_at, user_id: r.user_id, ok: true, oque: `${NOMES_ACAO[r.acao] ?? r.acao} · ${r.alvo ?? ''}`, detalhe: r.detalhes ? Object.entries(r.detalhes).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ') : '' })),
+        ...cred.map((r) => ({ tipo: 'login', data: r.created_at, user_id: r.user_id, ip: r.ip, ok: r.ok, erro: r.erro, oque: `${r.etapa === 'codigo' ? 'Código 2FA para' : 'Login em'} ${nomePortal(r.credentials?.portal_id)}`, detalhe: `${r.credentials?.holder_name ?? ''} ${r.credentials?.login ?? ''} · ${r.host ?? ''}` })),
+        ...totp.map((r) => ({ tipo: '2fa', data: r.created_at, user_id: r.user_id, ip: r.ip, ok: r.ok, erro: r.erro === 'painel' ? null : r.erro, oque: `Código 2FA · ${[r.totp_secrets?.name, r.totp_secrets?.account_name].filter(Boolean).join(' — ')}`, detalhe: r.erro === 'painel' ? 'pelo painel' : 'pela extensão' })),
+        ...cert.map((r) => ({ tipo: 'cert', data: r.created_at, user_id: r.user_id, ip: r.ip, ok: r.ok, erro: r.erro, oque: `Assinatura de login · ${r.certificates?.name ?? ''}`, detalhe: `${r.system ?? ''} · ${r.servidor ?? ''}` })),
+        ...adm.map((r) => ({ tipo: 'painel', data: r.created_at, user_id: r.user_id, ip: r.ip, ok: true, oque: `${NOMES_ACAO[r.acao] ?? r.acao} · ${r.alvo ?? ''}`, detalhe: r.detalhes ? Object.entries(r.detalhes).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ') : '' })),
       ].sort((a, b) => (a.data < b.data ? 1 : -1))
     } catch (e) { $('#lista', el).innerHTML = `<div class="vazio">${esc(e.message)}</div>`; return }
     const desenhar = () => {
       const p = $('#reg-pessoa', el)?.value, t = $('#reg-tipo', el)?.value, x = $('#reg-texto', el)?.value
-      const linhas = registro.filter((r) => (!p || r.user_id === p) && (!t || r.tipo === t) && (!x || norm(`${r.oque} ${r.detalhe} ${r.erro ?? ''}`).includes(norm(x)))).slice(0, 500)
+      const linhas = registro.filter((r) => (!p || r.user_id === p) && (!t || r.tipo === t) && (!x || norm(`${r.oque} ${r.detalhe} ${r.erro ?? ''} ${r.ip ?? ''}`).includes(norm(x)))).slice(0, 500)
       $('#lista', el).className = ''
-      $('#lista', el).innerHTML = `<table class="tabela"><thead><tr><th>Quando</th><th>Quem</th><th>O quê</th><th>Detalhe</th><th>Resultado</th></tr></thead><tbody>${linhas.map((r) => `<tr><td class="mini">${fmtData(r.data)}</td><td>${esc(emailDe(r.user_id))}</td><td>${esc(r.oque)}</td><td class="mini">${esc(r.detalhe)}</td><td>${r.ok ? '<span class="tag ok">ok</span>' : `<span class="tag erro" title="${esc(r.erro)}">falhou</span> <span class="mini">${esc(r.erro ?? '')}</span>`}</td></tr>`).join('') || '<tr><td colspan="5" class="vazio">Nada registrado</td></tr>'}</tbody></table>`
+      $('#lista', el).innerHTML = `<table class="tabela"><thead><tr><th>Quando</th><th>Quem</th><th>IP</th><th>O quê</th><th>Detalhe</th><th>Resultado</th></tr></thead><tbody>${linhas.map((r) => `<tr><td class="mini">${fmtData(r.data)}</td><td>${esc(emailDe(r.user_id))}</td><td class="mono mini">${esc(r.ip || '—')}</td><td>${esc(r.oque)}</td><td class="mini">${esc(r.detalhe)}</td><td>${r.ok ? '<span class="tag ok">ok</span>' : `<span class="tag erro" title="${esc(r.erro)}">falhou</span> <span class="mini">${esc(r.erro ?? '')}</span>`}</td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Nada registrado</td></tr>'}</tbody></table>`
     }
     ;['#reg-pessoa', '#reg-tipo'].forEach((s) => { const e = $(s, el); if (e) e.onchange = desenhar })
     const tx = $('#reg-texto', el); if (tx) tx.oninput = desenhar
